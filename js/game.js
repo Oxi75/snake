@@ -8,6 +8,7 @@ import { COLS, ROWS, MAX_FOOD, MAX_HEARTS, isWall, isFood, isHeart } from './lev
 /** Richtungen wie im Original: 1 rechts, 2 runter, 3 links, 4 hoch. */
 export const RIGHT = 1, DOWN = 2, LEFT = 3, UP = 4;
 export const DELTA = { 1: [1, 0], 2: [0, 1], 3: [-1, 0], 4: [0, -1] };
+export const OPPOSITE = { 1: 3, 2: 4, 3: 1, 4: 2 };
 export const DIR_LETTER = { 1: 'r', 2: 'd', 3: 'l', 4: 'u' };
 
 export const START_LIVES = 3;
@@ -26,6 +27,8 @@ class DirectionQueue {
     if (this.queue.length) this.last = this.queue.shift();
     return this.last;
   }
+  /** Richtung, in die die Schlange nach den gepufferten Eingaben läuft. */
+  get planned() { return this.queue.length ? this.queue[this.queue.length - 1] : this.last; }
 }
 
 export class SnakeGame {

@@ -1,4 +1,4 @@
-# Snake V2.0.0 – PWA
+# Snake V2.0.1 – PWA
 
 Neuauflage meines Delphi-Snake-Spiels (2004/2015) samt Level-Editor als Progressive Web App.
 Reines HTML/CSS/JavaScript, ohne Build-Schritt und ohne Abhängigkeiten.
@@ -48,7 +48,7 @@ Start 4 Felder Anlauf frei bleiben.
 
 ## Versionen und Updates
 
-Die Versionsnummer (`Snake V2.0.0`) zählt `tools/release.py` automatisch hoch: Ändert sich der Inhalt
+Die Versionsnummer (`Snake V2.0.1`) zählt `tools/release.py` automatisch hoch: Ändert sich der Inhalt
 einer ausgelieferten Datei, steigt sie um mindestens 0.0.1. Der Git-Hook `.githooks/pre-commit` ruft das
 Skript vor jedem Commit auf und lehnt außerdem Original-Sounds und -Grafiken (WAV, BMP, ICO) ab.
 Einmalig pro Klon aktivieren:

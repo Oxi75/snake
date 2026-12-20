@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Snake V2.0.0</title>
+  <title>Snake V2.0.1</title>
   <meta name="theme-color" content="#000080">
   <script>
     // Moderne Ansicht für Handy/Tablet und schmale Fenster – vor dem ersten Zeichnen setzen
@@ -46,7 +46,7 @@
       </div>
       <button type="button" class="m-btn primary" id="m-start" aria-label="Start/Pause"><svg class="ico"><use id="m-start-icon" href="#i-play"/></svg></button>
     </div>
-    <div class="titlebar"><img src="assets/icons/favicon-32.png" alt=""><span id="title">Snake V2.0.0</span></div>
+    <div class="titlebar"><img src="assets/icons/favicon-32.png" alt=""><span id="title">Snake V2.0.1</span></div>
 
     <div class="game-layout">
       <div class="board-wrap">
@@ -98,7 +98,7 @@
   <dialog class="m-drawer" id="m-drawer" aria-label="Menü">
     <header>
       <img src="assets/icons/favicon-32.png" alt="">
-      <div><b>Snake V2.0.0</b><small id="m-levelname"></small></div>
+      <div><b>Snake V2.0.1</b><small id="m-levelname"></small></div>
       <button type="button" class="m-btn" data-close aria-label="Menü schließen"><svg class="ico"><use href="#i-close"/></svg></button>
     </header>
     <nav>
@@ -130,8 +130,9 @@
         am Ende 20 je übrigem Leben.</p>
       <p><b>Steuerung:</b> Pfeiltasten oder WASD · <kbd>Enter</kbd>/<kbd>Leertaste</kbd> Start/Pause ·
         <kbd>Esc</kbd> Abbruch.<br>
-        <b>Handy/Tablet:</b> irgendwo auf dem Bildschirm in die gewünschte Richtung wischen oder das
-        Steuerkreuz benutzen. Tippen startet bzw. setzt fort, ☰ öffnet das Menü.</p>
+        <b>Handy/Tablet:</b> mit dem Steuerkreuz lenken oder – wenn es im Menü ausgeblendet ist –
+        irgendwo auf dem Bildschirm in die gewünschte Richtung wischen (gegen die Laufrichtung wird
+        ignoriert). Tippen startet bzw. setzt fort, ☰ öffnet das Menü.</p>
       <p>Eigene Level baust du im <b>Level-Editor</b>; wähle dann „Eigene Level“.</p>
     </div>
   </template>

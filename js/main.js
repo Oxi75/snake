@@ -1,7 +1,7 @@
 // Spiel-Oberfläche: verbindet SnakeGame mit Canvas, Knöpfen, Tastatur, Touch und Dialogen
 // (entspricht SnMain.pas, HSLISTE.PAS und HS_N_IN.PAS).
 
-import { SnakeGame, TICK_MS, RIGHT, DOWN, LEFT, UP } from './game.js';
+import { SnakeGame, TICK_MS, RIGHT, DOWN, LEFT, UP, OPPOSITE } from './game.js';
 import { loadSprites, loadBackground, drawGame } from './render.js';
 import { loadOriginalLevels, normalizeLevel } from './level.js';
 import * as store from './storage.js';
@@ -12,7 +12,7 @@ import { initUpdates } from './update.js';
 const $ = (id) => document.getElementById(id);
 const canvas = $('board');
 const ctx = canvas.getContext('2d');
-const TITLE = 'Snake V2.0.0';
+const TITLE = 'Snake V2.0.1';
 
 const params = new URLSearchParams(location.search);
 const testMode = params.has('test');
@@ -162,7 +162,7 @@ function bannerText() {
   if (game.state === 'paused') return ['Pause', touch ? 'Zum Fortsetzen tippen' : 'Weiter mit Enter oder Start'];
   return [game.level.name || `Level ${game.levelIndex + 1}`,
     `Level ${game.levelIndex + 1} von ${game.levels.length}`,
-    touch ? 'Zum Starten tippen · Wischen lenkt' : 'Start mit Enter, Start-Knopf oder Tippen'];
+    touch ? (dpadVisible() ? 'Zum Starten tippen' : 'Zum Starten tippen · Wischen lenkt') : 'Start mit Enter, Start-Knopf oder Tippen'];
 }
 
 function frame() {
@@ -348,8 +348,10 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// Wischen: auf dem Spielfeld, in der modernen Ansicht überall außer auf Knöpfen.
-// Tippen aufs Spielfeld startet bzw. setzt fort.
+// Wischen: auf dem Spielfeld, in der modernen Ansicht überall außer auf Knöpfen –
+// aber nur, solange das Steuerkreuz ausgeblendet ist. Ein Wisch gegen die Laufrichtung
+// wird ignoriert. Tippen aufs Spielfeld startet bzw. setzt fort.
+const dpadVisible = () => document.querySelector('.dpad')?.getClientRects().length > 0;
 const swipeArea = document.querySelector('.game-window');
 let swipe = null;
 swipeArea.addEventListener('pointerdown', (e) => {
@@ -362,8 +364,10 @@ swipeArea.addEventListener('pointermove', (e) => {
   if (!swipe || !game) return;
   const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
   if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
-  game.input(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? RIGHT : LEFT) : (dy > 0 ? DOWN : UP));
   swipe = { ...swipe, x: e.clientX, y: e.clientY, moved: true };
+  if (dpadVisible()) return;
+  const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? RIGHT : LEFT) : (dy > 0 ? DOWN : UP);
+  if (dir !== OPPOSITE[game.direction.planned]) game.input(dir);
 });
 swipeArea.addEventListener('pointerup', () => {
   if (swipe && !swipe.moved && swipe.onBoard && game.state !== 'running') startPause();
