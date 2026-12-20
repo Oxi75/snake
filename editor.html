@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Snake Level-Editor</title>
+  <meta name="theme-color" content="#000080">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icons/editor-192.png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Eigene Symbole (selbst gezeichnet, 16×16) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-play" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="#1a8f1a" stroke="#064" stroke-width="1"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 16 16"><rect x="3.5" y="2.5" width="3.5" height="11" fill="#2850b8" stroke="#123" stroke-width="1"/><rect x="9" y="2.5" width="3.5" height="11" fill="#2850b8" stroke="#123" stroke-width="1"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="#c01818" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 16 16"><path d="M4 2h8v3.5a4 4 0 0 1-8 0z" fill="#f0c020" stroke="#8a6500"/><path d="M4 3.5H2.5a2 2 0 0 0 2 3M12 3.5h1.5a2 2 0 0 1-2 3" fill="none" stroke="#8a6500"/><path d="M7 9.5h2v2.5H7z" fill="#d4a017"/><path d="M4.5 12.5h7v2h-7z" fill="#8a6500"/></symbol>
+    <symbol id="i-sound-on" viewBox="0 0 16 16"><path d="M2 6h3l4-3.5v11L5 10H2z" fill="#444" stroke="#111" stroke-linejoin="round"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.5a6 6 0 0 1 0 9" fill="none" stroke="#1a8f1a" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-sound-off" viewBox="0 0 16 16"><path d="M2 6h3l4-3.5v11L5 10H2z" fill="#888" stroke="#444" stroke-linejoin="round"/><path d="M11 6l4 4M15 6l-4 4" stroke="#c01818" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-help" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#2850b8" stroke="#123"/><path d="M5.8 6.2a2.2 2.2 0 1 1 3.3 1.9c-.8.5-1.1.9-1.1 1.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="12" r="1" fill="#fff"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 16 16"><path d="M2.5 13.5l1-3.5 7.5-7.5 2.5 2.5-7.5 7.5z" fill="#f0c020" stroke="#7a5a00" stroke-linejoin="round"/><path d="M11 2.5l2.5 2.5 1-1a1.2 1.2 0 0 0 0-1.6l-.9-.9a1.2 1.2 0 0 0-1.6 0z" fill="#e88"/><path d="M2.5 13.5l1-3.5 2.5 2.5z" fill="#333"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M2 6h6V2.5L14.5 8 8 13.5V10H2z" fill="#222" stroke="#000" stroke-linejoin="round"/></symbol>
+  </svg>
+  <main class="window editor-window">
+    <div class="titlebar"><img src="assets/icons/editor-192.png" alt=""><span id="title">Snake Level-Editor</span></div>
+
+    <nav class="menubar">
+      <button type="button" class="win-btn" id="m-new">Neu</button>
+      <button type="button" class="win-btn" id="m-open">Öffnen…</button>
+      <button type="button" class="win-btn" id="m-save">Speichern</button>
+      <button type="button" class="win-btn" id="m-copy">Als Kopie speichern</button>
+      <span class="sep"></span>
+      <button type="button" class="win-btn" id="m-bg">Hintergrund laden…</button>
+      <button type="button" class="win-btn" id="m-bg-clear">Hintergrund entfernen</button>
+      <span class="sep"></span>
+      <button type="button" class="win-btn" id="m-check">Prüfen</button>
+      <button type="button" class="win-btn" id="m-test"><svg class="ico"><use href="#i-play"/></svg>Testen</button>
+      <span class="sep"></span>
+      <button type="button" class="win-btn" id="m-import">Importieren…</button>
+      <button type="button" class="win-btn" id="m-export">Exportieren</button>
+      <span class="sep"></span>
+      <button type="button" class="win-btn" id="m-help"><svg class="ico"><use href="#i-help"/></svg>Hilfe</button>
+      <a class="win-btn" href="index.html">Zum Spiel</a>
+    </nav>
+
+    <div class="editor-layout">
+      <canvas id="board" width="540" height="440" aria-label="Level-Raster"></canvas>
+
+      <aside class="palette">
+        <fieldset>
+          <legend>Werkzeug</legend>
+          <div class="tools" id="tools"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Ansicht</legend>
+          <label class="check"><input type="checkbox" id="opt-grid" checked> Gitter anzeigen</label><br>
+          <label class="check"><input type="checkbox" id="opt-walls" checked> Mauern im Spiel zeichnen</label>
+        </fieldset>
+        <fieldset>
+          <legend>Inhalt</legend>
+          <div class="counts" id="counts"></div>
+        </fieldset>
+        <div class="sunken" id="status" aria-live="polite"></div>
+      </aside>
+    </div>
+
+    <div class="name-row">
+      <label for="levelname">Levelbezeichnung:</label>
+      <input type="text" id="levelname" class="win-input" maxlength="60">
+    </div>
+  </main>
+
+  <input type="file" id="file-bg" accept="image/*,.bmp" hidden>
+  <input type="file" id="file-import" accept=".json,.bmp,.BMP,image/*,*" multiple hidden>
+
+  <template id="help-text">
+    <div class="help">
+      <p><b>Malen:</b> Werkzeug rechts wählen und auf das Raster klicken oder ziehen.
+        Rechte Maustaste löscht.</p>
+      <p><b>Äpfel V0–V5:</b> Die Schlange wächst um 0–5 Glieder (höchstens 10 Äpfel pro Level).<br>
+        <b>Leben L0–L5:</b> bringt 0–5 Leben (höchstens 5 Herzen pro Level).<br>
+        <b>Mauer:</b> Hindernis. Ein Mauerrahmen um das Feld ist immer da.</p>
+      <p>Die Felder (1/1) und (2/1) links oben sind der Start der Schlange und müssen frei bleiben.</p>
+      <p><b>Hintergrund:</b> beliebiges Bild (auch die alten BMPs); es wird auf 500×400 Pixel gestreckt.
+        Sind die Mauern schon ins Bild gemalt, „Mauern im Spiel zeichnen“ abschalten.</p>
+      <p><b>Tastatur:</b> M Mauer · E Radierer · 0–5 Futter · Umschalt+0–5 Leben · G Gitter.</p>
+      <p><b>Importieren:</b> JSON-Dateien (aus „Exportieren“) oder alte Delphi-Level <code>SNAKE1.xxx</code>
+        – das zugehörige BMP gleich mit auswählen.</p>
+      <p>Eigene Level werden im Browser gespeichert und im Spiel unter „Eigene Level“ der Reihe nach gespielt.
+        Die Reihenfolge stellst du unter „Öffnen…“ ein.</p>
+    </div>
+  </template>
+
+  <script type="module" src="js/editor.js"></script>
+</body>
+</html>

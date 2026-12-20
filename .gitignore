@@ -1,0 +1,13 @@
+# Schutz: Originaldateien des Delphi-Spiels (Grafiken/Sounds unklarer Herkunft) nie einchecken
+*.wav
+*.WAV
+*.bmp
+*.BMP
+*.ico
+*.ICO
+*.mp3
+*.ogg
+
+__pycache__/
+dist/
+.vscode/

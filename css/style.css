@@ -1,0 +1,240 @@
+/* Retro-Optik im Stil der alten Windows-Oberfläche (silbern, abgeschrägte Kanten). */
+:root {
+  --face: #c0c0c0;
+  --light: #ffffff;
+  --shadow: #808080;
+  --dark: #000000;
+  --title: #000080;
+  --font: "MS Sans Serif", Tahoma, "Segoe UI", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: #008080;
+  font: 13px var(--font);
+  color: #000;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: max(12px, env(safe-area-inset-top)) 12px 12px;
+}
+
+/* ---- Fenster ------------------------------------------------------------ */
+.window {
+  background: var(--face);
+  border: 2px solid;
+  border-color: var(--light) var(--dark) var(--dark) var(--light);
+  box-shadow: inset -1px -1px var(--shadow), inset 1px 1px #dfdfdf;
+  padding: 3px;
+  max-width: 100%;
+}
+
+.titlebar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(90deg, var(--title), #1084d0);
+  color: #fff;
+  font-weight: bold;
+  padding: 3px 6px;
+  user-select: none;
+}
+.titlebar img { width: 16px; height: 16px; image-rendering: pixelated; }
+
+.sunken {
+  display: block;
+  background: #fff;
+  border: 2px solid;
+  border-color: var(--shadow) var(--light) var(--light) var(--shadow);
+  box-shadow: inset 1px 1px var(--dark);
+  padding: 3px 6px;
+  min-height: 24px;
+}
+
+/* ---- Knöpfe -------------------------------------------------------------- */
+.win-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 3px 10px;
+  font: inherit;
+  color: #000;
+  text-decoration: none;
+  background: var(--face);
+  border: 2px solid;
+  border-color: var(--light) var(--dark) var(--dark) var(--light);
+  box-shadow: inset -1px -1px var(--shadow), inset 1px 1px #dfdfdf;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.win-btn:active:not(:disabled), .win-btn.pressed {
+  border-color: var(--dark) var(--light) var(--light) var(--dark);
+  box-shadow: inset 1px 1px var(--shadow);
+}
+.win-btn:focus-visible { outline: 1px dotted #000; outline-offset: -5px; }
+.win-btn:disabled { color: var(--shadow); text-shadow: 1px 1px var(--light); cursor: default; }
+.win-btn:disabled .ico { opacity: .35; filter: grayscale(1); }
+
+/* Eigene SVG-Symbole */
+.ico { width: 16px; height: 16px; flex: none; margin-right: 6px; }
+.dpad .ico { width: 30px; height: 30px; margin: 0; }
+.dpad .up .ico { transform: rotate(-90deg); }
+.dpad .down .ico { transform: rotate(90deg); }
+.dpad .left .ico { transform: rotate(180deg); }
+
+.win-input {
+  font: inherit;
+  padding: 3px 4px;
+  background: #fff;
+  border: 2px solid;
+  border-color: var(--shadow) var(--light) var(--light) var(--shadow);
+}
+
+/* ---- Spiel ---------------------------------------------------------------- */
+.game-layout {
+  display: flex;
+  gap: 8px;
+  padding: 8px 4px 4px;
+}
+
+.board-wrap { flex: 1 1 auto; min-width: 0; }
+
+canvas {
+  display: block;
+  width: 100%;
+  max-width: 810px;            /* 1,5-fach */
+  height: auto;
+  aspect-ratio: 540 / 440;
+  image-rendering: pixelated;
+  touch-action: none;
+  border: 2px solid;
+  border-color: var(--shadow) var(--light) var(--light) var(--shadow);
+}
+
+.game-window { width: min(100%, 1020px); }
+.game-window canvas { width: min(810px, calc(100vw - 230px), calc((100vh - 120px) * 540 / 440)); }
+
+.panel {
+  flex: 0 0 170px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stat label { display: block; margin-bottom: 2px; }
+.stat output { text-align: right; font-weight: bold; font-size: 16px; }
+
+.lives { display: flex; align-items: center; gap: 6px; }
+.lives .hearts { display: flex; gap: 2px; flex: 1; }
+.lives .heart { width: 20px; height: 20px; image-rendering: pixelated; }
+.lives .heart.off { visibility: hidden; }
+.lives output { min-width: 44px; }
+
+.buttons { display: grid; gap: 4px; }
+.buttons .win-btn { justify-content: flex-start; }
+
+.levelset { display: grid; gap: 2px; }
+
+.dpad {
+  display: grid;
+  grid-template: ". u ." 44px "l . r" 44px ". d ." 44px / 44px 44px 44px;
+  gap: 2px;
+  justify-content: center;
+  margin-top: auto;
+}
+.dpad .win-btn { padding: 0; }
+.dpad .up { grid-area: u; } .dpad .down { grid-area: d; }
+.dpad .left { grid-area: l; } .dpad .right { grid-area: r; }
+
+.statusbar { padding: 0 4px 2px; }
+
+/* Schmale Bildschirme (Handy hochkant): Bedienfeld unter das Spielfeld */
+@media (max-width: 700px) {
+  body { padding: 0; }
+  .window { border: 0; box-shadow: none; width: 100%; min-height: 100vh; }
+  .game-layout { flex-direction: column; padding: 4px 0; }
+  .game-window canvas { width: 100%; }
+  .panel { flex: none; display: grid; grid-template-columns: 1fr 1fr; align-items: start; padding: 0 4px; }
+  .buttons { grid-template-columns: 1fr 1fr; grid-column: 1 / -1; }
+  .levelset { grid-column: 1 / -1; }
+  .dpad {
+    grid-column: 1 / -1;
+    grid-template: ". u ." 64px "l . r" 64px ". d ." 64px / 80px 80px 80px;
+    margin-top: 4px;
+  }
+  .dpad .ico { width: 42px; height: 42px; }
+}
+
+/* ---- Dialoge ------------------------------------------------------------- */
+.win-dialog {
+  padding: 3px;
+  background: var(--face);
+  border: 2px solid;
+  border-color: var(--light) var(--dark) var(--dark) var(--light);
+  box-shadow: inset -1px -1px var(--shadow), 4px 4px 0 rgba(0, 0, 0, .3);
+  min-width: min(320px, 92vw);
+  max-width: min(560px, 96vw);
+}
+.win-dialog::backdrop { background: rgba(0, 0, 0, .25); }
+.dialog-body { padding: 12px 14px; }
+.dialog-body p { margin: 0 0 8px; }
+.dialog-body .win-input { width: 100%; margin-top: 4px; }
+.dialog-buttons { display: flex; justify-content: center; gap: 8px; padding: 0 12px 10px; }
+.dialog-buttons .win-btn { min-width: 80px; }
+
+.scores { border-collapse: collapse; width: 100%; font-family: "Courier New", monospace; font-size: 14px; }
+.scores td { padding: 2px 8px; }
+.scores td.p { text-align: right; }
+.scores td:last-child { width: 65%; }
+.scores tr.new { background: var(--title); color: #fff; }
+
+.help p { margin: 0 0 10px; line-height: 1.4; }
+kbd { border: 1px solid var(--shadow); background: #eee; padding: 0 3px; font: 12px var(--font); }
+
+/* ---- Editor -------------------------------------------------------------- */
+.editor-window { width: min(100%, 1060px); }
+.menubar { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 4px; border-bottom: 1px solid var(--shadow); }
+.menubar .sep { width: 1px; background: var(--shadow); box-shadow: 1px 0 var(--light); margin: 2px 4px; }
+.menubar label.check { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; }
+
+.editor-layout { display: flex; gap: 10px; padding: 8px 4px; align-items: flex-start; }
+.editor-layout canvas { width: min(810px, calc(100vw - 260px), calc((100vh - 230px) * 540 / 440)); cursor: crosshair; }
+
+.palette { flex: 0 0 190px; display: flex; flex-direction: column; gap: 8px; }
+.palette fieldset { border: 2px groove var(--light); margin: 0; padding: 6px; }
+.palette legend { padding: 0 4px; }
+.tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+.tools .win-btn { padding: 2px; min-height: 32px; font-size: 12px; }
+.tools .win-btn > img, .tools .tool-erase { margin-right: 3px; }
+.tools .win-btn > img { margin-right: 3px; }
+.tools .win-btn img { width: 20px; height: 20px; image-rendering: pixelated; }
+.tools .win-btn.wide { grid-column: span 3; justify-content: flex-start; padding: 2px 8px; }
+.tool-erase { width: 20px; height: 20px; background: #ababab; border: 1px dashed #555; }
+.counts { line-height: 1.6; }
+.counts .over { color: #c00; font-weight: bold; }
+.name-row { display: flex; align-items: center; gap: 8px; padding: 0 4px 6px; }
+.name-row input { flex: 1; }
+
+.level-list { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow: auto; background: #fff;
+  border: 2px solid; border-color: var(--shadow) var(--light) var(--light) var(--shadow); }
+.level-list li { display: flex; align-items: center; gap: 6px; padding: 3px 4px; border-bottom: 1px solid #ddd; }
+.level-list li .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.level-list li .win-btn { min-height: 24px; padding: 1px 6px; }
+.level-list h4 { margin: 6px 4px 2px; }
+
+@media (max-width: 760px) {
+  body { padding: 0; }
+  .editor-layout { flex-direction: column; }
+  .editor-layout canvas { width: 100%; }
+  .palette { flex: none; width: 100%; }
+  .tools { grid-template-columns: repeat(6, 1fr); }
+  .tools .win-btn.wide { grid-column: span 2; }
+}

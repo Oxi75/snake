@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Snake V1.2</title>
+  <meta name="theme-color" content="#000080">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Eigene Symbole (selbst gezeichnet, 16×16) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-play" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="#1a8f1a" stroke="#064" stroke-width="1"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 16 16"><rect x="3.5" y="2.5" width="3.5" height="11" fill="#2850b8" stroke="#123" stroke-width="1"/><rect x="9" y="2.5" width="3.5" height="11" fill="#2850b8" stroke="#123" stroke-width="1"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="#c01818" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 16 16"><path d="M4 2h8v3.5a4 4 0 0 1-8 0z" fill="#f0c020" stroke="#8a6500"/><path d="M4 3.5H2.5a2 2 0 0 0 2 3M12 3.5h1.5a2 2 0 0 1-2 3" fill="none" stroke="#8a6500"/><path d="M7 9.5h2v2.5H7z" fill="#d4a017"/><path d="M4.5 12.5h7v2h-7z" fill="#8a6500"/></symbol>
+    <symbol id="i-sound-on" viewBox="0 0 16 16"><path d="M2 6h3l4-3.5v11L5 10H2z" fill="#444" stroke="#111" stroke-linejoin="round"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.5a6 6 0 0 1 0 9" fill="none" stroke="#1a8f1a" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-sound-off" viewBox="0 0 16 16"><path d="M2 6h3l4-3.5v11L5 10H2z" fill="#888" stroke="#444" stroke-linejoin="round"/><path d="M11 6l4 4M15 6l-4 4" stroke="#c01818" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-help" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#2850b8" stroke="#123"/><path d="M5.8 6.2a2.2 2.2 0 1 1 3.3 1.9c-.8.5-1.1.9-1.1 1.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="12" r="1" fill="#fff"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 16 16"><path d="M2.5 13.5l1-3.5 7.5-7.5 2.5 2.5-7.5 7.5z" fill="#f0c020" stroke="#7a5a00" stroke-linejoin="round"/><path d="M11 2.5l2.5 2.5 1-1a1.2 1.2 0 0 0 0-1.6l-.9-.9a1.2 1.2 0 0 0-1.6 0z" fill="#e88"/><path d="M2.5 13.5l1-3.5 2.5 2.5z" fill="#333"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M2 6h6V2.5L14.5 8 8 13.5V10H2z" fill="#222" stroke="#000" stroke-linejoin="round"/></symbol>
+  </svg>
+  <main class="window game-window">
+    <div class="titlebar"><img src="assets/icons/favicon-32.png" alt=""><span id="title">Snake V1.2</span></div>
+
+    <div class="game-layout">
+      <div class="board-wrap">
+        <canvas id="board" width="540" height="440" aria-label="Spielfeld"></canvas>
+      </div>
+
+      <aside class="panel">
+        <div class="stat">
+          <label for="score">Punkte</label>
+          <output id="score" class="sunken">0</output>
+        </div>
+        <div class="stat lives">
+          <span class="hearts">
+            <img src="assets/sprites/herz.png" alt="" class="heart">
+            <img src="assets/sprites/herz.png" alt="" class="heart" id="heart2">
+            <img src="assets/sprites/herz.png" alt="" class="heart" id="heart3">
+          </span>
+          <output id="lives" class="sunken">3</output>
+        </div>
+
+        <div class="buttons">
+          <button type="button" class="win-btn" id="btn-start"><svg class="ico"><use id="start-icon" href="#i-play"/></svg><span id="start-label"><u>S</u>tart</span></button>
+          <button type="button" class="win-btn" id="btn-abort" disabled><svg class="ico"><use href="#i-stop"/></svg><u>A</u>bbruch</button>
+          <button type="button" class="win-btn" id="btn-scores"><svg class="ico"><use href="#i-trophy"/></svg><u>P</u>unkte</button>
+          <button type="button" class="win-btn" id="btn-sound"><svg class="ico"><use id="sound-icon" href="#i-sound-on"/></svg><span id="sound-label">Sound an</span></button>
+          <button type="button" class="win-btn" id="btn-help"><svg class="ico"><use href="#i-help"/></svg><u>H</u>ilfe</button>
+          <a class="win-btn" href="editor.html" id="btn-editor"><svg class="ico"><use href="#i-pen"/></svg>Level-<u>E</u>ditor</a>
+        </div>
+
+        <label class="levelset">Level:
+          <select id="levelset" class="win-input">
+            <option value="original">Original-Level</option>
+            <option value="eigene">Eigene Level</option>
+          </select>
+        </label>
+
+        <div class="dpad" aria-label="Steuerung">
+          <button type="button" class="win-btn up" data-dir="4" aria-label="hoch"><svg class="ico"><use href="#i-arrow"/></svg></button>
+          <button type="button" class="win-btn left" data-dir="3" aria-label="links"><svg class="ico"><use href="#i-arrow"/></svg></button>
+          <button type="button" class="win-btn right" data-dir="1" aria-label="rechts"><svg class="ico"><use href="#i-arrow"/></svg></button>
+          <button type="button" class="win-btn down" data-dir="2" aria-label="runter"><svg class="ico"><use href="#i-arrow"/></svg></button>
+        </div>
+      </aside>
+    </div>
+
+    <div class="statusbar"><output id="levelname" class="sunken"></output></div>
+  </main>
+
+  <template id="help-text">
+    <div class="help">
+      <p><b>Ziel:</b> Friss alle Äpfel eines Levels, dann geht es ins nächste Level.
+        Jeder Apfel lässt die Schlange wachsen.</p>
+      <p><b>Herzen</b> bringen zusätzliche Leben. Stößt du gegen eine Mauer oder gegen dich selbst,
+        verlierst du ein Leben und beginnst wieder links oben.</p>
+      <p><b>Punkte:</b> 10 je Apfel, 200 je Level (minus 1 Punkt je 6 Schritte, höchstens 100),
+        am Ende 20 je übrigem Leben.</p>
+      <p><b>Steuerung:</b> Pfeiltasten oder WASD · <kbd>Enter</kbd>/<kbd>Leertaste</kbd> Start/Pause ·
+        <kbd>Esc</kbd> Abbruch. Auf dem Handy: über das Spielfeld wischen oder die Pfeilknöpfe benutzen,
+        Tippen aufs Spielfeld startet.</p>
+      <p>Eigene Level baust du im <b>Level-Editor</b>; wähle dann „Eigene Level“.</p>
+    </div>
+  </template>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
