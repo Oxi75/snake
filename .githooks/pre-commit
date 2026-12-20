@@ -1,0 +1,19 @@
+#!/bin/sh
+# Vor jedem Commit:
+# 1. Keine Original-Assets aus dem Delphi-Spiel (Sounds, Bitmaps, Icons) committen.
+# 2. Versionsnummer hochzählen, falls sich ausgelieferte Dateien geändert haben.
+# Aktivieren (einmalig pro Klon):  git config core.hooksPath .githooks
+
+bad=$(git diff --cached --name-only --diff-filter=ACMR | grep -iE '\.(wav|bmp|ico|mp3|ogg)$|(kugel|ramen|check|abbruch|ende|help|musik|leben|pfeil_[a-z]+|snake00[0-9])\.png$')
+if [ -n "$bad" ]; then
+  echo "Commit abgebrochen – diese Dateien dürfen nicht ins Repository:" >&2
+  echo "$bad" >&2
+  exit 1
+fi
+
+# Nur wenn App-Dateien im Commit sind
+git diff --cached --name-only | grep -qE '^(index\.html|editor\.html|manifest\.webmanifest|sw\.js|css/|js/|assets/)' || exit 0
+
+PY=python; command -v python >/dev/null 2>&1 || PY=python3
+$PY tools/release.py || exit 1
+git add sw.js index.html js/main.js manifest.webmanifest README.md

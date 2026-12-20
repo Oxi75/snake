@@ -1,7 +1,9 @@
-// Service Worker: hält alle Dateien im Cache, damit das Spiel offline läuft.
-// Strategie: sofort aus dem Cache antworten und im Hintergrund aktualisieren
-// (Änderungen sind beim nächsten Laden da). VERSION erhöhen, wenn Dateien wegfallen/hinzukommen.
-const VERSION = 'snake-v4';
+// Service Worker: hält alle Dateien einer Version im Cache, damit das Spiel offline läuft.
+// Strategie: Cache zuerst. Eine neue Version (anderer VERSION-String) wird im Hintergrund
+// vollständig geladen und wartet, bis der Nutzer im Hinweisfenster auf „Aktualisieren“ tippt.
+// VERSION und FILES werden von tools/release.py erzeugt (läuft automatisch vor jedem Commit).
+const VERSION = 'snake-2.0.0';
+// Inhalts-Hash: 22f38a0ce0e5
 const FILES = [
   './',
   "./assets/icons/apple-touch-icon.png",
@@ -36,11 +38,17 @@ const FILES = [
   "./js/sound.js",
   "./js/storage.js",
   "./js/ui.js",
+  "./js/update.js",
   "./manifest.webmanifest"
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(VERSION).then((c) =>
+    c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))));
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
@@ -55,11 +63,6 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   event.respondWith(caches.open(VERSION).then(async (cache) => {
     const hit = await cache.match(req, { ignoreSearch: true });
-    const update = fetch(req).then((res) => {
-      if (res.ok) cache.put(req.url.split('?')[0], res.clone());
-      return res;
-    }).catch(() => hit);
-    if (hit) { event.waitUntil(update); return hit; }
-    return update;
+    return hit || fetch(req);
   }));
 });

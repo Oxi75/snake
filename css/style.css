@@ -404,3 +404,29 @@ html.m .dialog-buttons .win-btn { min-height: 44px; padding: 0 18px; border: 0; 
 html.m .dialog-buttons .win-btn[data-default] { background: #16313b; color: #fff; }
 html.m .win-dialog .win-input { padding: 10px; border: 1px solid #b8c4c9; border-radius: 8px; font-size: 16px; }
 html.m .scores tr.new { background: #3aa65a; }
+
+/* ---- Update-Hinweis ---------------------------------------------------- */
+.update-toast {
+  position: fixed; left: 50%; bottom: 16px; z-index: 1000;
+  display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px;
+  background: #c0c0c0; color: #000; font: 12px Tahoma, "MS Sans Serif", sans-serif;
+  border: 2px solid; border-color: #fff #404040 #404040 #fff; box-shadow: 2px 2px 0 #000;
+  transform: translate(-50%, 150%); opacity: 0; transition: transform .25s ease-out, opacity .25s;
+}
+.update-toast.show { transform: translate(-50%, 0); opacity: 1; }
+.update-toast .update-text { margin-right: 6px; white-space: nowrap; }
+.update-toast .update-now { font-weight: bold; }
+html.m .update-toast {
+  left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
+  max-width: 480px; margin: 0 auto; transform: translateY(150%);
+  padding: 8px 8px 8px 16px; border: 0; border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.35);
+  background: #16313b; color: #fff; font: 15px system-ui, sans-serif;
+}
+html.m .update-toast.show { transform: none; }
+html.m .update-toast .update-text { flex: 1; white-space: normal; }
+html.m .update-toast .win-btn {
+  min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; box-shadow: none;
+  background: transparent; color: #cfe3ea; font: inherit;
+}
+html.m .update-toast .update-now { background: #3aa65a; color: #fff; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .update-toast { transition: none; } }

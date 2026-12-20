@@ -7,11 +7,12 @@ import { loadOriginalLevels, normalizeLevel } from './level.js';
 import * as store from './storage.js';
 import { alertBox, confirmBox, promptBox, dialog } from './ui.js';
 import { Sounds } from './sound.js';
+import { initUpdates } from './update.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('board');
 const ctx = canvas.getContext('2d');
-const TITLE = 'Snake V1.2';
+const TITLE = 'Snake V2.0.0';
 
 const params = new URLSearchParams(location.search);
 const testMode = params.has('test');
@@ -20,6 +21,7 @@ let settings = store.getSettings();
 const sounds = new Sounds(settings.sound);
 let sprites, game, levelSet, backgrounds = [];
 let timer = null;
+let updating = false;        // Update läuft → Verlassen nicht blockieren
 let message = null;          // Text im Hinweisband, solange pausiert
 let busy = false;            // Dialog offen → Eingaben ignorieren
 
@@ -400,7 +402,7 @@ async function init() {
   initMenu();
   updateSoundButton();
   $('levelset').addEventListener('change', (e) => changeLevelSet(e.target.value));
-  window.addEventListener('beforeunload', (e) => { if (game?.active && !testMode) e.preventDefault(); });
+  window.addEventListener('beforeunload', (e) => { if (game?.active && !testMode && !updating) e.preventDefault(); });
 
   levelSet = settings.levelSet === 'eigene' ? 'eigene' : 'original';
   $('levelset').value = levelSet;
@@ -419,6 +421,13 @@ async function init() {
 
 init();
 
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
-}
+initUpdates({
+  beforeReload: async () => {
+    if (game?.active && !testMode) {
+      game.pause();
+      if (!(await confirmBox('Für das Update wird das laufende Spiel abgebrochen. Fortfahren?'))) return false;
+    }
+    updating = true;
+    return true;
+  },
+});

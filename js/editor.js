@@ -8,6 +8,7 @@ import {
 import { loadSprites, loadBackground, drawEditor, WIDTH } from './render.js';
 import * as store from './storage.js';
 import { alertBox, confirmBox, dialog } from './ui.js';
+import { initUpdates } from './update.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('board');
@@ -381,7 +382,8 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === 'g' || e.key === 'G') { $('opt-grid').checked = !$('opt-grid').checked; redraw(); }
 });
 
-window.addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
+let updating = false;
+window.addEventListener('beforeunload', (e) => { if (dirty && !updating) e.preventDefault(); });
 
 async function init() {
   buildPalette();
@@ -420,6 +422,12 @@ async function init() {
 
 init();
 
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
-}
+// Der Arbeitsstand liegt als Entwurf in der IndexedDB und übersteht das Neuladen.
+initUpdates({
+  beforeReload: async () => {
+    clearTimeout(draftTimer);
+    await store.kvSet('editor-draft', { level, dirty });
+    updating = true;
+    return true;
+  },
+});
