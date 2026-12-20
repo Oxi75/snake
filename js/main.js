@@ -23,6 +23,17 @@ let timer = null;
 let message = null;          // Text im Hinweisband, solange pausiert
 let busy = false;            // Dialog offen → Eingaben ignorieren
 
+// Moderne Ansicht (Klasse „m“ an <html>, gesetzt per Inline-Skript in index.html)
+const mobileQuery = matchMedia(window.MOBILE_QUERY || '(max-width: 760px)');
+const isMobile = () => document.documentElement.classList.contains('m');
+mobileQuery.addEventListener('change', (e) => document.documentElement.classList.toggle('m', e.matches));
+const touch = matchMedia('(pointer: coarse)').matches;
+const go = () => (touch ? 'tippen' : 'Enter');   // Wort für „weiter“ im Hinweisband
+
+function vibrate(ms) {
+  if (settings.vibrate) navigator.vibrate?.(ms);
+}
+
 // ---------------------------------------------------------------------------
 // Level laden
 
@@ -37,6 +48,7 @@ async function loadLevels(set) {
     await alertBox('Es gibt noch keine eigenen Level. Erstelle welche im Level-Editor!\nEs werden die Original-Level geladen.');
     levelSet = 'original';
     $('levelset').value = 'original';
+    updateMenu();
   }
   return loadOriginalLevels();
 }
@@ -62,18 +74,19 @@ function onGameEvent(type, data) {
     case 'eat':
     case 'heart':
       sounds.play('fressen');
+      vibrate(25);
       updateUI();
       break;
     case 'crash':
       sounds.play('crash');
-      if (!sounds.enabled) navigator.vibrate?.(200);
+      vibrate([80, 60, 160]);
       message = data.lives > 0
-        ? ['Autsch!', `Noch ${data.lives} Leben – weiter mit Enter`]
+        ? ['Autsch!', `Noch ${data.lives} Leben – weiter: ${go()}`]
         : ['Game Over'];
       break;
     case 'levelDone':
       sounds.play('nextleve');
-      message = [`Level ${data.level} geschafft!`, `+${data.bonus} Bonuspunkte`, 'Weiter mit Enter'];
+      message = [`Level ${data.level} geschafft!`, `+${data.bonus} Bonuspunkte`, `Weiter: ${go()}`];
       break;
     case 'allDone':
       sounds.play('beifall');
@@ -144,9 +157,10 @@ function stopTimer() {
 function bannerText() {
   if (game.state === 'running') return null;
   if (message) return message;
-  if (game.state === 'paused') return ['Pause', 'Weiter mit Enter oder Start'];
+  if (game.state === 'paused') return ['Pause', touch ? 'Zum Fortsetzen tippen' : 'Weiter mit Enter oder Start'];
   return [game.level.name || `Level ${game.levelIndex + 1}`,
-    `Level ${game.levelIndex + 1} von ${game.levels.length}`, 'Start mit Enter, Start-Knopf oder Tippen'];
+    `Level ${game.levelIndex + 1} von ${game.levels.length}`,
+    touch ? 'Zum Starten tippen · Wischen lenkt' : 'Start mit Enter, Start-Knopf oder Tippen'];
 }
 
 function frame() {
@@ -165,6 +179,16 @@ function updateUI() {
   $('btn-abort').disabled = !game.active;
   $('levelset').disabled = testMode;
   $('levelname').textContent = game.level.name;
+  // moderne Ansicht
+  const running = game.state === 'running';
+  $('m-score').textContent = game.score;
+  $('m-lives').textContent = game.lives;
+  $('m-level').textContent = `${game.levelIndex + 1}/${game.levels.length}`;
+  $('m-start-icon').setAttribute('href', running ? '#i-pause' : '#i-play');
+  $('mi-start-icon').setAttribute('href', running ? '#i-pause' : '#i-play');
+  $('mi-start-label').textContent = running ? 'Pause' : game.active ? 'Weiterspielen' : 'Spiel starten';
+  $('mi-abort').disabled = !game.active;
+  $('m-levelname').textContent = `Level ${game.levelIndex + 1}: ${game.level.name}`;
   const t = `${testMode ? 'Test – ' : ''}${TITLE}  Level ${game.levelIndex + 1}`;
   $('title').textContent = t;
   document.title = t;
@@ -217,19 +241,84 @@ function toggleSound() {
 function updateSoundButton() {
   $('sound-label').textContent = sounds.enabled ? 'Sound an' : 'Sound aus';
   $('sound-icon').setAttribute('href', sounds.enabled ? '#i-sound-on' : '#i-sound-off');
+  updateMenu();
 }
 
-async function changeLevelSet(e) {
-  const wanted = e.target.value;
+// ---------------------------------------------------------------------------
+// Menü der modernen Ansicht
+
+const drawer = $('m-drawer');
+
+function openMenu() {
+  if (busy) return;
+  game?.pause();
+  updateMenu();
+  drawer.showModal();
+}
+
+function updateMenu() {
+  $('mi-sound').setAttribute('aria-pressed', sounds.enabled);
+  $('mi-sound').querySelector('use').setAttribute('href', sounds.enabled ? '#i-sound-on' : '#i-sound-off');
+  $('mi-dpad').setAttribute('aria-pressed', settings.dpad);
+  $('mi-vibrate').setAttribute('aria-pressed', settings.vibrate);
+  for (const b of $('mi-levelset').querySelectorAll('[data-set]')) {
+    b.setAttribute('aria-pressed', b.dataset.set === levelSet);
+    b.disabled = testMode;
+  }
+  document.documentElement.classList.toggle('no-dpad', !settings.dpad);
+}
+
+function toggleFullscreen() {
+  if (document.fullscreenElement) document.exitFullscreen?.();
+  else document.documentElement.requestFullscreen?.().catch(() => {});
+}
+
+function initMenu() {
+  $('m-menu').addEventListener('click', openMenu);
+  $('m-start').addEventListener('click', () => { $('m-start').blur(); startPause(); });
+  // Klick auf den abgedunkelten Hintergrund schließt das Menü
+  drawer.addEventListener('click', (e) => { if (e.target === drawer || e.target.closest('[data-close]')) drawer.close(); });
+  const item = (id, fn, keepOpen = false) => $(id).addEventListener('click', () => {
+    if (!keepOpen) drawer.close();
+    fn();
+  });
+  item('mi-start', startPause);
+  item('mi-abort', abort);
+  item('mi-scores', scores);
+  item('mi-help', help);
+  item('mi-fullscreen', toggleFullscreen);
+  item('mi-sound', toggleSound, true);
+  item('mi-dpad', () => { settings = store.setSettings({ dpad: !settings.dpad }); updateMenu(); }, true);
+  item('mi-vibrate', () => { settings = store.setSettings({ vibrate: !settings.vibrate }); updateMenu(); vibrate(40); }, true);
+  for (const b of $('mi-levelset').querySelectorAll('[data-set]')) {
+    b.addEventListener('click', () => {
+      if (b.dataset.set === levelSet) return;
+      drawer.close();
+      changeLevelSet(b.dataset.set);
+    });
+  }
+  if (!('vibrate' in navigator)) $('mi-vibrate').hidden = true;
+  const standalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+  if (!document.fullscreenEnabled || standalone) $('mi-fullscreen').hidden = true;
+  if (testMode) {
+    $('mi-editor').querySelector('span').textContent = 'Zurück zum Editor';
+    $('mi-editor').addEventListener('click', (e) => { if (window.opener) { e.preventDefault(); window.close(); } });
+  }
+  updateMenu();
+}
+
+async function changeLevelSet(wanted) {
   if (game.active) {
     game.pause();
     busy = true;
     const yes = await confirmBox('Dabei wird das laufende Spiel abgebrochen. Fortfahren?');
     busy = false;
-    if (!yes) { e.target.value = levelSet; return; }
+    if (!yes) { $('levelset').value = levelSet; return; }
   }
   levelSet = wanted;
+  $('levelset').value = levelSet;
   settings = store.setSettings({ levelSet });
+  updateMenu();
   await startWithLevels();
 }
 
@@ -257,30 +346,35 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// Wischen auf dem Spielfeld; Tippen startet/setzt fort
+// Wischen: auf dem Spielfeld, in der modernen Ansicht überall außer auf Knöpfen.
+// Tippen aufs Spielfeld startet bzw. setzt fort.
+const swipeArea = document.querySelector('.game-window');
 let swipe = null;
-canvas.addEventListener('pointerdown', (e) => {
-  swipe = { x: e.clientX, y: e.clientY, moved: false };
-  canvas.setPointerCapture(e.pointerId);
+swipeArea.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('button, a, select, input, .m-hud')) return;
+  if (!isMobile() && e.target !== canvas) return;
+  swipe = { x: e.clientX, y: e.clientY, moved: false, onBoard: !!e.target.closest('.board-wrap') };
+  swipeArea.setPointerCapture(e.pointerId);
 });
-canvas.addEventListener('pointermove', (e) => {
-  if (!swipe) return;
+swipeArea.addEventListener('pointermove', (e) => {
+  if (!swipe || !game) return;
   const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
   if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
   game.input(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? RIGHT : LEFT) : (dy > 0 ? DOWN : UP));
-  swipe = { x: e.clientX, y: e.clientY, moved: true };
+  swipe = { ...swipe, x: e.clientX, y: e.clientY, moved: true };
 });
-canvas.addEventListener('pointerup', () => {
-  if (swipe && !swipe.moved && game.state !== 'running') startPause();
+swipeArea.addEventListener('pointerup', () => {
+  if (swipe && !swipe.moved && swipe.onBoard && game.state !== 'running') startPause();
   swipe = null;
 });
-canvas.addEventListener('pointercancel', () => { swipe = null; });
+swipeArea.addEventListener('pointercancel', () => { swipe = null; });
 
 // Pfeilknöpfe: schon beim Drücken reagieren
 for (const btn of document.querySelectorAll('.dpad [data-dir]')) {
   btn.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     game?.input(Number(btn.dataset.dir));
+    vibrate(10);
   });
 }
 
@@ -303,12 +397,14 @@ async function init() {
   bindButton('btn-help', help, 'h');
   bindButton('btn-sound', toggleSound);
   $('btn-editor').accessKey = 'e';
+  initMenu();
   updateSoundButton();
-  $('levelset').addEventListener('change', changeLevelSet);
+  $('levelset').addEventListener('change', (e) => changeLevelSet(e.target.value));
   window.addEventListener('beforeunload', (e) => { if (game?.active && !testMode) e.preventDefault(); });
 
   levelSet = settings.levelSet === 'eigene' ? 'eigene' : 'original';
   $('levelset').value = levelSet;
+  updateMenu();
   if (testMode) {
     $('btn-editor').textContent = 'Zurück zum Editor';
     $('btn-editor').addEventListener('click', (e) => {

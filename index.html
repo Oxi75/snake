@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snake V1.2</title>
   <meta name="theme-color" content="#000080">
+  <script>
+    // Moderne Ansicht für Handy/Tablet und schmale Fenster – vor dem ersten Zeichnen setzen
+    window.MOBILE_QUERY = '(max-width: 760px), (max-height: 560px), (pointer: coarse)';
+    if (matchMedia(MOBILE_QUERY).matches) {
+      document.documentElement.classList.add('m');
+      document.querySelector('meta[name=theme-color]').content = '#10232b';
+    }
+  </script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icons/favicon-32.png">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
@@ -17,13 +25,27 @@
     <symbol id="i-pause" viewBox="0 0 16 16"><rect x="3.5" y="2.5" width="3.5" height="11" fill="#2850b8" stroke="#123" stroke-width="1"/><rect x="9" y="2.5" width="3.5" height="11" fill="#2850b8" stroke="#123" stroke-width="1"/></symbol>
     <symbol id="i-stop" viewBox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="#c01818" stroke-width="3" stroke-linecap="round"/></symbol>
     <symbol id="i-trophy" viewBox="0 0 16 16"><path d="M4 2h8v3.5a4 4 0 0 1-8 0z" fill="#f0c020" stroke="#8a6500"/><path d="M4 3.5H2.5a2 2 0 0 0 2 3M12 3.5h1.5a2 2 0 0 1-2 3" fill="none" stroke="#8a6500"/><path d="M7 9.5h2v2.5H7z" fill="#d4a017"/><path d="M4.5 12.5h7v2h-7z" fill="#8a6500"/></symbol>
-    <symbol id="i-sound-on" viewBox="0 0 16 16"><path d="M2 6h3l4-3.5v11L5 10H2z" fill="#444" stroke="#111" stroke-linejoin="round"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.5a6 6 0 0 1 0 9" fill="none" stroke="#1a8f1a" stroke-width="1.4" stroke-linecap="round"/></symbol>
-    <symbol id="i-sound-off" viewBox="0 0 16 16"><path d="M2 6h3l4-3.5v11L5 10H2z" fill="#888" stroke="#444" stroke-linejoin="round"/><path d="M11 6l4 4M15 6l-4 4" stroke="#c01818" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-sound-on" viewBox="0 0 16 16"><path d="M2 6h3l4-3.5v11L5 10H2z" fill="currentColor"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.5a6 6 0 0 1 0 9" fill="none" stroke="#1a8f1a" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-sound-off" viewBox="0 0 16 16"><path d="M2 6h3l4-3.5v11L5 10H2z" fill="currentColor" opacity=".55"/><path d="M11 6l4 4M15 6l-4 4" stroke="#c01818" stroke-width="1.6" stroke-linecap="round"/></symbol>
     <symbol id="i-help" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#2850b8" stroke="#123"/><path d="M5.8 6.2a2.2 2.2 0 1 1 3.3 1.9c-.8.5-1.1.9-1.1 1.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="12" r="1" fill="#fff"/></symbol>
     <symbol id="i-pen" viewBox="0 0 16 16"><path d="M2.5 13.5l1-3.5 7.5-7.5 2.5 2.5-7.5 7.5z" fill="#f0c020" stroke="#7a5a00" stroke-linejoin="round"/><path d="M11 2.5l2.5 2.5 1-1a1.2 1.2 0 0 0 0-1.6l-.9-.9a1.2 1.2 0 0 0-1.6 0z" fill="#e88"/><path d="M2.5 13.5l1-3.5 2.5 2.5z" fill="#333"/></symbol>
-    <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M2 6h6V2.5L14.5 8 8 13.5V10H2z" fill="#222" stroke="#000" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M2 6h6V2.5L14.5 8 8 13.5V10H2z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-dpad" viewBox="0 0 16 16"><path d="M6 1.5h4V6h4.5v4H10v4.5H6V10H1.5V6H6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+    <symbol id="i-vibrate" viewBox="0 0 16 16"><rect x="5" y="2" width="6" height="12" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 5.5v5M13.5 5.5v5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-fullscreen" viewBox="0 0 16 16"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </svg>
   <main class="window game-window">
+    <div class="m-hud">
+      <button type="button" class="m-btn" id="m-menu" aria-label="Menü"><svg class="ico"><use href="#i-menu"/></svg></button>
+      <div class="m-stats">
+        <div class="m-stat"><span>Punkte</span><b id="m-score">0</b></div>
+        <div class="m-stat"><span>Leben</span><b><img src="assets/sprites/herz.png" alt=""><span id="m-lives">3</span></b></div>
+        <div class="m-stat"><span>Level</span><b id="m-level">1/3</b></div>
+      </div>
+      <button type="button" class="m-btn primary" id="m-start" aria-label="Start/Pause"><svg class="ico"><use id="m-start-icon" href="#i-play"/></svg></button>
+    </div>
     <div class="titlebar"><img src="assets/icons/favicon-32.png" alt=""><span id="title">Snake V1.2</span></div>
 
     <div class="game-layout">
@@ -73,6 +95,31 @@
     <div class="statusbar"><output id="levelname" class="sunken"></output></div>
   </main>
 
+  <dialog class="m-drawer" id="m-drawer" aria-label="Menü">
+    <header>
+      <img src="assets/icons/favicon-32.png" alt="">
+      <div><b>Snake V1.2</b><small id="m-levelname"></small></div>
+      <button type="button" class="m-btn" data-close aria-label="Menü schließen"><svg class="ico"><use href="#i-close"/></svg></button>
+    </header>
+    <nav>
+      <button type="button" class="m-item" id="mi-start"><svg class="ico"><use id="mi-start-icon" href="#i-play"/></svg><span id="mi-start-label">Spiel starten</span></button>
+      <button type="button" class="m-item" id="mi-abort"><svg class="ico"><use href="#i-stop"/></svg><span>Spiel abbrechen</span></button>
+      <button type="button" class="m-item" id="mi-scores"><svg class="ico"><use href="#i-trophy"/></svg><span>Highscore</span></button>
+      <div class="m-group" id="mi-levelset">
+        <span class="m-group-label">Level</span>
+        <div class="m-seg"><button type="button" data-set="original">Original</button><button type="button" data-set="eigene">Eigene</button></div>
+      </div>
+      <div class="m-sep"></div>
+      <button type="button" class="m-item" id="mi-sound" aria-pressed="true"><svg class="ico"><use href="#i-sound-on"/></svg><span>Sound</span><i class="switch"></i></button>
+      <button type="button" class="m-item" id="mi-dpad" aria-pressed="true"><svg class="ico"><use href="#i-dpad"/></svg><span>Steuerkreuz</span><i class="switch"></i></button>
+      <button type="button" class="m-item" id="mi-vibrate" aria-pressed="true"><svg class="ico"><use href="#i-vibrate"/></svg><span>Vibration</span><i class="switch"></i></button>
+      <button type="button" class="m-item" id="mi-fullscreen"><svg class="ico"><use href="#i-fullscreen"/></svg><span>Vollbild</span></button>
+      <div class="m-sep"></div>
+      <button type="button" class="m-item" id="mi-help"><svg class="ico"><use href="#i-help"/></svg><span>Hilfe</span></button>
+      <a class="m-item" id="mi-editor" href="editor.html"><svg class="ico"><use href="#i-pen"/></svg><span>Level-Editor</span></a>
+    </nav>
+  </dialog>
+
   <template id="help-text">
     <div class="help">
       <p><b>Ziel:</b> Friss alle Äpfel eines Levels, dann geht es ins nächste Level.
@@ -82,8 +129,9 @@
       <p><b>Punkte:</b> 10 je Apfel, 200 je Level (minus 1 Punkt je 6 Schritte, höchstens 100),
         am Ende 20 je übrigem Leben.</p>
       <p><b>Steuerung:</b> Pfeiltasten oder WASD · <kbd>Enter</kbd>/<kbd>Leertaste</kbd> Start/Pause ·
-        <kbd>Esc</kbd> Abbruch. Auf dem Handy: über das Spielfeld wischen oder die Pfeilknöpfe benutzen,
-        Tippen aufs Spielfeld startet.</p>
+        <kbd>Esc</kbd> Abbruch.<br>
+        <b>Handy/Tablet:</b> irgendwo auf dem Bildschirm in die gewünschte Richtung wischen oder das
+        Steuerkreuz benutzen. Tippen startet bzw. setzt fort, ☰ öffnet das Menü.</p>
       <p>Eigene Level baust du im <b>Level-Editor</b>; wähle dann „Eigene Level“.</p>
     </div>
   </template>

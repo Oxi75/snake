@@ -84,12 +84,13 @@ export async function kvSet(key, value) {
 // ---- Einstellungen & Highscore --------------------------------------------
 
 const SETTINGS_KEY = 'snake.settings';
+const DEFAULT_SETTINGS = { sound: true, levelSet: 'original', lastName: '', dpad: true, vibrate: true };
 
 export function getSettings() {
   try {
-    return { sound: true, levelSet: 'original', lastName: '', ...JSON.parse(localStorage.getItem(SETTINGS_KEY)) };
+    return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY)) };
   } catch {
-    return { sound: true, levelSet: 'original', lastName: '' };
+    return { ...DEFAULT_SETTINGS };
   }
 }
 
