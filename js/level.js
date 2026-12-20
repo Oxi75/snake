@@ -87,16 +87,16 @@ export function validateLevel(level, fix = false) {
 }
 
 // ---------------------------------------------------------------------------
-// Original-Level
+// Standard-Level: die 3 Level des Delphi-Originals + 15 neue (tools/make_levels.py)
 
-let originalCache = null;
+const STANDARD_FILES = ['assets/levels/levels.json', 'assets/levels/neue-level.json'];
+let standardCache = null;
 export async function loadOriginalLevels() {
-  if (!originalCache) {
-    const res = await fetch('assets/levels/levels.json');
-    const list = await res.json();
-    originalCache = list.map((l, i) => ({ ...normalizeLevel(l), id: `original-${i + 1}` }));
+  if (!standardCache) {
+    const lists = await Promise.all(STANDARD_FILES.map((f) => fetch(f).then((r) => (r.ok ? r.json() : []))));
+    standardCache = lists.flat().map((l, i) => ({ ...normalizeLevel(l), id: `standard-${i + 1}` }));
   }
-  return originalCache.map(cloneLevel);
+  return standardCache.map(cloneLevel);
 }
 
 // ---------------------------------------------------------------------------

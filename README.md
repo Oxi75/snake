@@ -25,6 +25,23 @@ Lokal entwickeln: `python -m http.server 8000` und dann <http://localhost:8000> 
 | `js/storage.js` | eigene Level (IndexedDB), Highscore/Einstellungen (localStorage) | `SNAKE1.HSC`, `*.CFG` |
 | `tools/make_assets.py` | erzeugt Apfel, Herz, Ziegel und das Editor-Icon aus Code | – |
 | `tools/convert.py` | übernimmt Schlangen-Sprites, App-Icon und Leveldaten aus dem Delphi-Original | – |
+| `tools/make_levels.py` | die 15 neuen Level (4–18) als Textkarten bzw. Generatoren | – |
+| `tools/check_levels.mjs` | Autopilot prüft, ob jedes Level ohne Crash schaffbar ist | – |
+
+## Level
+
+18 Standard-Level: die 3 Level des Originals und 15 neue mit steigender Schwierigkeit: mehr Mauern,
+engere Gänge, nahrhaftere Äpfel (längere Schlange) und zum Schluss Irrgärten.
+Nach Änderungen an den Leveln:
+
+```
+python tools/make_levels.py
+node tools/check_levels.mjs
+```
+
+Der Prüfer spielt jedes Level mit der echten Spiellogik. Er frisst einen Apfel nur, wenn er danach noch
+seinen eigenen Schwanz erreichen kann. Zusätzlich prüft er, dass alle Äpfel erreichbar sind und rechts vom
+Start 4 Felder Anlauf frei bleiben.
 
 ## Herkunft der Assets
 
@@ -39,6 +56,8 @@ Lokal entwickeln: `python -m http.server 8000` und dann <http://localhost:8000> 
 - Zeitabzug beim Levelbonus: im Original gab es nur bis 600 Takte Abzug, wer langsamer war, bekam
   wieder die vollen 200 Punkte. Jetzt beträgt der Abzug höchstens 100 Punkte.
 - Nach einer Pause läuft die Schlange in ihre bisherige Richtung weiter (im Original immer nach rechts).
+- Auf Handy/Tablet gibt es eine moderne Ansicht mit Menü, Steuerkreuz und Wischsteuerung; der Desktop bleibt klassisch.
+- Äpfel statt Kugeln, dazu 15 zusätzliche Level.
 - Eigene Level werden im Browser gespeichert. Austausch und Sicherung laufen über „Exportieren“/„Importieren“ (JSON).
 
 ## Lizenz

@@ -220,7 +220,7 @@ async function cmdOpen() {
       ul.append(li);
     });
     const h2 = document.createElement('h4');
-    h2.textContent = 'Original-Level als Vorlage';
+    h2.textContent = 'Standard-Level als Vorlage';
     const ul2 = document.createElement('ul');
     ul2.className = 'level-list';
     originals.forEach((l, i) => {

@@ -41,11 +41,11 @@ async function loadLevels(set) {
   if (testMode) {
     const lvl = await store.kvGet('test-level');
     if (lvl) return [normalizeLevel(lvl)];
-    await alertBox('Kein Test-Level gefunden. Es werden die Original-Level geladen.');
+    await alertBox('Kein Test-Level gefunden. Es werden die Standard-Level geladen.');
   } else if (set === 'eigene') {
     const own = (await store.listLevels()).map(normalizeLevel);
     if (own.length) return own;
-    await alertBox('Es gibt noch keine eigenen Level. Erstelle welche im Level-Editor!\nEs werden die Original-Level geladen.');
+    await alertBox('Es gibt noch keine eigenen Level. Erstelle welche im Level-Editor!\nEs werden die Standard-Level geladen.');
     levelSet = 'original';
     $('levelset').value = 'original';
     updateMenu();
@@ -138,7 +138,7 @@ async function showScores(highlight = 0) {
     p.textContent = String(e.points).padStart(5, '0');
     tr.insertCell().textContent = e.name;
   });
-  const set = levelSet === 'eigene' ? 'Eigene Level' : 'Original-Level';
+  const set = levelSet === 'eigene' ? 'Eigene Level' : 'Standard-Level';
   await dialog(`Highscore – ${set}`, table);
 }
 

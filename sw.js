@@ -1,7 +1,7 @@
 // Service Worker: hält alle Dateien im Cache, damit das Spiel offline läuft.
 // Strategie: sofort aus dem Cache antworten und im Hintergrund aktualisieren
 // (Änderungen sind beim nächsten Laden da). VERSION erhöhen, wenn Dateien wegfallen/hinzukommen.
-const VERSION = 'snake-v3';
+const VERSION = 'snake-v4';
 const FILES = [
   './',
   "./assets/icons/apple-touch-icon.png",
@@ -12,6 +12,7 @@ const FILES = [
   "./assets/icons/icon-512.png",
   "./assets/icons/icon-maskable-512.png",
   "./assets/levels/levels.json",
+  "./assets/levels/neue-level.json",
   "./assets/sprites/apfel.png",
   "./assets/sprites/body.png",
   "./assets/sprites/herz.png",
