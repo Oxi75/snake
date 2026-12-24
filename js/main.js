@@ -12,7 +12,7 @@ import { initUpdates } from './update.js';
 const $ = (id) => document.getElementById(id);
 const canvas = $('board');
 const ctx = canvas.getContext('2d');
-const TITLE = 'Snake V2.0.1';
+const TITLE = 'Snake V2.0.2';
 
 const params = new URLSearchParams(location.search);
 const testMode = params.has('test');
