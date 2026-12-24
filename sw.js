@@ -2,8 +2,8 @@
 // Strategie: Cache zuerst. Eine neue Version (anderer VERSION-String) wird im Hintergrund
 // vollständig geladen und wartet, bis der Nutzer im Hinweisfenster auf „Aktualisieren“ tippt.
 // VERSION und FILES werden von tools/release.py erzeugt (läuft automatisch vor jedem Commit).
-const VERSION = 'snake-2.0.2';
-// Inhalts-Hash: 5542b5222f8b
+const VERSION = 'snake-2.0.3';
+// Inhalts-Hash: b5224a6cf68e
 const FILES = [
   './',
   "./assets/icons/apple-touch-icon.png",
